@@ -311,6 +311,17 @@ footer{text-align:center;padding:45px 0 55px;color:#bda9c1;font-size:.85rem}
 <div class="status" id="ideaStatus" role="status" aria-live="polite"></div>
 </div>
 
+<div class="extra-card" aria-labelledby="birthdayMessageHeading">
+  <h3 id="birthdayMessageHeading">A little birthday message ♡</h3>
+  <p>Leave a few words here. Your message will be sent to me.</p>
+  <label for="birthdayMessageInput">YOUR MESSAGE</label>
+  <textarea id="birthdayMessageInput" maxlength="1000" placeholder="Write your lovely message here…"></textarea>
+  <div class="idea-actions">
+    <button class="btn" id="submitBirthdayMessage" type="button">Send message ♡</button>
+  </div>
+  <div class="status" id="birthdayMessageStatus" role="status" aria-live="polite"></div>
+</div>
+
 <div class="extra-card" aria-labelledby="openWhenHeading">
   <h3 id="openWhenHeading">A little note, whenever you need one ♡</h3>
   <p>Choose a tiny envelope. I hope the words inside make your day a little softer.</p>
@@ -333,13 +344,13 @@ footer{text-align:center;padding:45px 0 55px;color:#bda9c1;font-size:.85rem}
 
 <div class="extra-card" aria-labelledby="jarHeading">
   <h3 id="jarHeading">Our little memory jar</h3>
-  <p>Write a moment you'd like us to remember, or a memory you want us to make. Save it here so it stays on this device.</p>
+  <p>Write a moment you'd like us to remember, or a memory you want us to make. Your memory will be saved here and sent to me. ♡</p>
   <div class="memory-entry">
     <input id="memoryInput" type="text" maxlength="180" placeholder="A moment I want us to remember…" aria-label="Write a memory">
     <button class="btn" id="saveMemory" type="button">Save memory ♡</button>
   </div>
   <ul class="memory-list" id="memoryList" aria-live="polite"></ul>
-  <p class="small-hint">These memories are saved only in this browser on this device. They are not sent to me automatically.</p>
+  <p class="small-hint">Memories are also submitted to me, so we can keep these little moments together. ♡</p>
 </div>
 
 </section>
@@ -349,6 +360,16 @@ footer{text-align:center;padding:45px 0 55px;color:#bda9c1;font-size:.85rem}
 </div>
 <script>
 (() => {
+  const BACKEND_URL = "https://script.google.com/macros/s/AKfycbwyiXB1VX-Ph2wPd6JXrVSFhKtLkiX_lBtP_niMl0NFQKZ9xCrHV9HZRfsU8caHkC9QkA/exec";
+  function saveSubmission(type, tour = "", message = "") {
+    return fetch(BACKEND_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ type, tour, message })
+    });
+  }
+
   const stars = document.getElementById('stars');
   for (let i=0;i<95;i++) {
     const s=document.createElement('i'); s.className='star';
@@ -402,6 +423,7 @@ footer{text-align:center;padding:45px 0 55px;color:#bda9c1;font-size:.85rem}
     choiceButtons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
     selectedTitle.textContent=button.dataset.choice+' — let’s make it happen ♡';
     selection.classList.add('show');
+    saveSubmission("Tour Selection", button.dataset.choice, "").catch(error => console.error("Tour submission failed:", error));
     celebrate(10);
   }));
 
@@ -413,7 +435,11 @@ footer{text-align:center;padding:45px 0 55px;color:#bda9c1;font-size:.85rem}
     const idea=ideaInput.value.trim();
     if(!idea){ideaStatus.textContent='Write your lovely idea first, and then send it to me. ♡';ideaInput.focus();return;}
     responseText='Nuha’s idea for our next beautiful memory: '+idea;
-    ideaStatus.textContent='Aww, I love that you thought of this. ♡ Your idea is ready to share — tap “Copy response” and send it to me.';
+    ideaStatus.textContent='Your lovely idea is being sent. You can also copy it below. ♡';
+    saveSubmission("Custom Idea", "", idea).catch(error => {
+      ideaStatus.textContent='Could not send right now. Please try again. ♡';
+      console.error("Idea submission failed:", error);
+    });
     copyButton.hidden=false;
     celebrate(16);
   });
@@ -432,6 +458,26 @@ footer{text-align:center;padding:45px 0 55px;color:#bda9c1;font-size:.85rem}
     }
   });
   document.getElementById('heartBtn').addEventListener('click',()=>celebrate(45,45));
+
+  const birthdayMessageInput = document.getElementById('birthdayMessageInput');
+  const birthdayMessageStatus = document.getElementById('birthdayMessageStatus');
+  document.getElementById('submitBirthdayMessage').addEventListener('click', () => {
+    const message = birthdayMessageInput.value.trim();
+    if (!message) {
+      birthdayMessageStatus.textContent = 'Write a little message first. ♡';
+      birthdayMessageInput.focus();
+      return;
+    }
+    birthdayMessageStatus.textContent = 'Sending your lovely message… ♡';
+    saveSubmission("Birthday Message", "", message).then(() => {
+      birthdayMessageStatus.textContent = 'Your message has been sent. Thank you. ♡';
+      birthdayMessageInput.value = '';
+    }).catch(error => {
+      birthdayMessageStatus.textContent = 'Could not send right now. Please try again. ♡';
+      console.error("Birthday message submission failed:", error);
+    });
+    celebrate(12);
+  });
 
   // Little notes for different moods.
   const notes={
@@ -481,7 +527,11 @@ footer{text-align:center;padding:45px 0 55px;color:#bda9c1;font-size:.85rem}
     const value=memoryInput.value.trim();if(!value){memoryInput.focus();return}
     const items=readMemories();if(items.length>=30){alert('The memory jar is full. Remove one memory before adding another.');return}
     items.push(value);
-    try{localStorage.setItem(memoryKey,JSON.stringify(items));memoryInput.value='';renderMemories();celebrate(9)}
+    try{
+      localStorage.setItem(memoryKey,JSON.stringify(items));
+      saveSubmission("Memory Jar", "", value).catch(error => console.error("Memory submission failed:", error));
+      memoryInput.value='';renderMemories();celebrate(9);
+    }
     catch(e){alert('This browser did not allow saving. You can still copy your memory into a message.');}
   });
   renderMemories();
