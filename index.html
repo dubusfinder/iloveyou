@@ -74,6 +74,10 @@ footer{text-align:center;padding:45px 0 55px;color:#bda9c1;font-size:.85rem}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* Extra little surprises */
+.birthday-letter .letter-copy{margin-top:16px;padding:18px 20px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.045);line-height:1.85;color:var(--ink)}
+.birthday-letter .letter-copy p{margin:0 0 14px}
+.birthday-letter .letter-copy p:last-child{margin-bottom:0}
+.birthday-letter .letter-signoff{color:var(--pink);font-family:'Playfair Display',serif;font-size:1.08rem}
 .extra-card{max-width:760px;margin:30px auto 0;padding:clamp(22px,4vw,34px);border:1px solid #ffffff25;border-radius:24px;background:#ffffff0d;text-align:left;backdrop-filter:blur(12px)}
 .extra-card h3{font-size:clamp(1.55rem,4vw,2.1rem);margin:0 0 9px}
 .extra-card>p{margin:0 0 18px;color:var(--muted);line-height:1.75}
@@ -311,15 +315,19 @@ footer{text-align:center;padding:45px 0 55px;color:#bda9c1;font-size:.85rem}
 <div class="status" id="ideaStatus" role="status" aria-live="polite"></div>
 </div>
 
-<div class="extra-card" aria-labelledby="birthdayMessageHeading">
-  <h3 id="birthdayMessageHeading">A little birthday message ♡</h3>
-  <p>Leave a few words here. Your message will be sent to me.</p>
-  <label for="birthdayMessageInput">YOUR MESSAGE</label>
-  <textarea id="birthdayMessageInput" maxlength="1000" placeholder="Write your lovely message here…"></textarea>
-  <div class="idea-actions">
-    <button class="btn" id="submitBirthdayMessage" type="button">Send message ♡</button>
+<div class="extra-card birthday-letter" aria-labelledby="birthdayMessageHeading">
+  <h3 id="birthdayMessageHeading">A little birthday letter, just for you ♡</h3>
+  <p>For the girl whose existence makes this world a little more beautiful.</p>
+  <div class="letter-copy">
+    <p>My dearest Nuha,</p>
+    <p>Happy Birthday, my sweetest girl. ♡</p>
+    <p>I hope today reminds you how special you are—not just because it is your birthday, but because of the person you are every single day. You deserve gentle days, genuine smiles, beautiful surprises, and all the happiness your heart can hold.</p>
+    <p>I may not always find the perfect words to tell you how much you mean to me, but I hope you never doubt this: I am grateful for you. For your presence, for the little moments we share, and for every memory we have yet to make.</p>
+    <p>As you begin another year of your life, I wish you courage for your dreams, peace for your heart, and countless reasons to smile. May life be kind to you, and may you always remember how deeply you are appreciated.</p>
+    <p>Today is all about celebrating you. So smile a little wider, make a wish, and let yourself feel loved.</p>
+    <p>Happy Birthday once again, Nuha. Here's to more laughter, more adventures, and many more beautiful memories together.</p>
+    <p class="letter-signoff">With all my love, always. ♡</p>
   </div>
-  <div class="status" id="birthdayMessageStatus" role="status" aria-live="polite"></div>
 </div>
 
 <div class="extra-card" aria-labelledby="openWhenHeading">
@@ -458,26 +466,6 @@ footer{text-align:center;padding:45px 0 55px;color:#bda9c1;font-size:.85rem}
     }
   });
   document.getElementById('heartBtn').addEventListener('click',()=>celebrate(45,45));
-
-  const birthdayMessageInput = document.getElementById('birthdayMessageInput');
-  const birthdayMessageStatus = document.getElementById('birthdayMessageStatus');
-  document.getElementById('submitBirthdayMessage').addEventListener('click', () => {
-    const message = birthdayMessageInput.value.trim();
-    if (!message) {
-      birthdayMessageStatus.textContent = 'Write a little message first. ♡';
-      birthdayMessageInput.focus();
-      return;
-    }
-    birthdayMessageStatus.textContent = 'Sending your lovely message… ♡';
-    saveSubmission("Birthday Message", "", message).then(() => {
-      birthdayMessageStatus.textContent = 'Your message has been sent. Thank you. ♡';
-      birthdayMessageInput.value = '';
-    }).catch(error => {
-      birthdayMessageStatus.textContent = 'Could not send right now. Please try again. ♡';
-      console.error("Birthday message submission failed:", error);
-    });
-    celebrate(12);
-  });
 
   // Little notes for different moods.
   const notes={
