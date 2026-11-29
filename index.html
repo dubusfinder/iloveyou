@@ -163,6 +163,16 @@ footer{text-align:center;padding:45px 0 55px;color:#bda9c1;font-size:.85rem}
 @media(max-width:650px){.love-envelope{margin-top:24px}.envelope-prompt{font-size:1.05rem}.hero.envelope-opened .envelope-letter{transform:translateY(-36px)}}
 @media(prefers-reduced-motion:reduce){.envelope-glow{animation:none}.envelope-flap,.envelope-letter,.birthday-reveal,.envelope-seal,.love-envelope,.envelope{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
+
+/* Soft romantic finishing touches */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .card,.extra-card,.idea,.memory{transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+  .card:hover,.extra-card:hover,.idea:hover{transform:translateY(-3px);border-color:#ffb7d155;box-shadow:0 24px 75px #09061166}
+  .memory:hover{transform:translateY(-4px);border-color:#ffb7d177;background:#ff9dbd12}
+}
+.ambient-heart{opacity:.2!important;filter:blur(.15px);font-size:13px!important}
+@media(max-width:650px){.ambient-heart{opacity:.14!important}}
+
 </style>
 </head>
 <body>
@@ -399,6 +409,21 @@ footer{text-align:center;padding:45px 0 55px;color:#bda9c1;font-size:.85rem}
     setTimeout(()=>h.remove(),8500);
   }
   function celebrate(count,delay=65){for(let i=0;i<count;i++)setTimeout(heart,i*delay)}
+
+  // A few tiny hearts drift quietly in the background (never on reduced-motion devices).
+  function ambientHeart(){
+    const h=document.createElement('span');
+    h.className='floating-heart ambient-heart';
+    h.textContent=Math.random()>.5?'♡':'✦';
+    h.style.left=(5+Math.random()*90)+'%';
+    h.style.fontSize=(10+Math.random()*7)+'px';
+    h.style.animationDuration=(12+Math.random()*6)+'s';
+    document.getElementById('hearts').appendChild(h);
+    setTimeout(()=>h.remove(),19000);
+  }
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    window.setInterval(ambientHeart,4200);
+  }
 
   // Open the envelope first; only then reveal the birthday greeting.
   const welcome=document.getElementById('welcome');
